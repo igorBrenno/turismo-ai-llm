@@ -9,7 +9,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from adapters.ai.open_ai import MIN_REVIEWS_FOR_SCORE, OpenAIAdapter
+from adapters.ai.open_ai import MIN_REVIEWS_FOR_SCORE, SUAVIZACAO_REVIEWS, OpenAIAdapter
 from tests.fakes import make_review
 
 
@@ -60,13 +60,24 @@ class TestAnalyzeReviews:
 
         assert result["score_absoluto"] == 20 + 8 + 5
 
-    def test_danger_score_is_points_per_review_as_a_percentage(self, adapter):
+    def test_danger_score_is_points_over_the_maximum_possible_with_smoothing(self, adapter):
         reply_with(adapter, ai_response(danger_payload(alert("r1", "OUTRO"))))
 
         result = adapter.analizar_reviews([make_review(f"r{i}") for i in range(10)])
 
-        assert result["danger_score"] == pytest.approx(5 / 10 * 100)
+        # 5 pts / ((10 reviews + 5 neutras) × 20 pts do perigo mais grave) × 100
+        assert result["danger_score"] == pytest.approx(5 / ((10 + SUAVIZACAO_REVIEWS) * 20) * 100)
         assert result["total_reviews"] == 10
+
+    def test_smoothing_makes_small_samples_weigh_less(self, adapter):
+        reply_with(adapter, *[ai_response(danger_payload(alert("r0", "GOLPE"))) for _ in range(2)])
+
+        small = adapter.analizar_reviews([make_review(f"r{i}") for i in range(6)])["danger_score"]
+        large = adapter.analizar_reviews([make_review(f"r{i}") for i in range(30)])["danger_score"]
+
+        # Mesma proporção (1 golpe a cada 6 reviews) pesaria igual sem suavização; com ela, a amostra pequena pesa menos
+        assert small < 15 / (6 * 20) * 100
+        assert large < small
 
     def test_unknown_danger_type_adds_one_point(self, adapter):
         reply_with(adapter, ai_response(danger_payload(alert("r1", "SOMETHING_NEW"))))
@@ -131,12 +142,12 @@ class TestAnalyzeReviews:
 
         result = adapter.analizar_reviews([make_review(f"r{i}") for i in range(MIN_REVIEWS_FOR_SCORE)])
 
-        assert result["danger_score"] == pytest.approx(8 / MIN_REVIEWS_FOR_SCORE * 100)
+        assert result["danger_score"] == pytest.approx(8 / ((MIN_REVIEWS_FOR_SCORE + SUAVIZACAO_REVIEWS) * 20) * 100)
 
-    @pytest.mark.xfail(strict=True, reason="Known issue: danger_score is not bounded and can exceed 100.")
     def test_danger_score_never_exceeds_one_hundred(self, adapter):
         reviews = [make_review(f"r{i}") for i in range(MIN_REVIEWS_FOR_SCORE)]
-        reply_with(adapter, ai_response(danger_payload(*[alert(r.review_id, "CRIME_GRAVE") for r in reviews])))
+        # Vários crimes graves por review: sem o teto o índice passaria de 100
+        reply_with(adapter, ai_response(danger_payload(*[alert(r.review_id, "CRIME_GRAVE") for r in reviews * 3])))
 
         result = adapter.analizar_reviews(reviews)
 

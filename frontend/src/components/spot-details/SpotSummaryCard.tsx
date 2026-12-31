@@ -1,6 +1,6 @@
 import { Clock, ShieldAlert, Sparkles, Star } from 'lucide-react';
 import type { TouristSpotDashboard } from '../../models/Spot';
-import { getDangerScore, INSUFFICIENT_DATA_HINT, INSUFFICIENT_DATA_LABEL } from '../../utils/dangerScore';
+import { formatDangerScore, getDangerScore, INSUFFICIENT_DATA_HINT, INSUFFICIENT_DATA_LABEL } from '../../utils/dangerScore';
 
 interface SpotSummaryCardProps {
   spot: TouristSpotDashboard;
@@ -25,9 +25,16 @@ export default function SpotSummaryCard({ spot, totalReviews }: SpotSummaryCardP
             <ShieldAlert className="w-3.5 h-3.5" /> Índice de perigo
           </p>
           {score != null ? (
+            <>
             <p className="text-2xl font-extrabold text-[#041627] mt-1">
-              {Math.round(score)} <span className="text-sm font-semibold text-[#505f76]">pts / 100 reviews</span>
+              {formatDangerScore(score)} <span className="text-sm font-semibold text-[#505f76]">de 100</span>
             </p>
+            {spot.total_reviews != null && (
+              <p className="text-[11px] text-[#505f76]">
+                Calculado sobre as {spot.total_reviews} reviews da última varredura.
+              </p>
+            )}
+            </>
           ) : (
             <>
               <p className="text-lg font-extrabold text-[#041627] mt-1">{INSUFFICIENT_DATA_LABEL}</p>
@@ -46,7 +53,13 @@ export default function SpotSummaryCard({ spot, totalReviews }: SpotSummaryCardP
             <Clock className="w-3.5 h-3.5" /> Última varredura
           </p>
           <p className="text-sm font-bold text-[#041627] mt-2">{lastScan ?? 'Não informada'}</p>
-          <p className="text-[11px] text-[#74777d]">{totalReviews} reviews analisadas</p>
+          {spot.total_reviews != null ? (
+            <p className="text-[11px] text-[#74777d]">
+              {spot.total_reviews} reviews nesta varredura · {totalReviews} salvas no histórico
+            </p>
+          ) : (
+            <p className="text-[11px] text-[#74777d]">{totalReviews} reviews salvas no histórico</p>
+          )}
         </div>
       </div>
 

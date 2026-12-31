@@ -99,6 +99,8 @@ export function AuthContextProvider( {children} : { children:ReactNode}){
 
         } catch(error){
             console.error(`Erro no processo de registrar conta, erro:  ${error}`);
+            // Repassa o erro para a tela de cadastro mostrar a mensagem adequada
+            throw error;
         }finally{
             setLoading(false)
         }

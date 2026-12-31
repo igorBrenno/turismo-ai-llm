@@ -1,6 +1,6 @@
 import { MapPin } from 'lucide-react';
 import type { TouristSpotDashboard } from '../models/Spot';
-import { getDangerScore } from '../utils/dangerScore';
+import { formatDangerScore, getDangerScore } from '../utils/dangerScore';
 
 interface CriticalZonesProps {
   spots: TouristSpotDashboard[];
@@ -48,7 +48,7 @@ export default function CriticalZones({ spots }: CriticalZonesProps) {
                       <span className="truncate">{spot.nome || spot.name || 'Local Sem Nome'}</span>
                     </span>
                     <span className={`${cor.texto} ${cor.badge} font-bold px-2 py-0.5 rounded border whitespace-nowrap`}>
-                      {Math.round(score)} pts / 100 reviews
+                      {formatDangerScore(score)} de 100
                     </span>
                   </div>
                   <div className="w-full bg-[#E2E8F0] h-2.5 rounded-full overflow-hidden">
