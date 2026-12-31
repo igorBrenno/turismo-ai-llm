@@ -33,6 +33,61 @@ A inteligência artificial avalia os textos coletados com base nas seguintes dir
 
 ---
 
+## 📊 Índice de Perigo (0 a 100)
+
+Cada ponto turístico recebe um **índice de perigo de 0 a 100**, calculado a cada varredura a partir das reviews coletadas do Google Maps.
+
+### 1. Pontos por alerta
+
+A LLM lê as reviews com texto e, para cada relato de perigo, gera um alerta com um tipo. Cada tipo soma pontos conforme a gravidade:
+
+| Tipo de perigo | Pontos |
+| :--- | :---: |
+| Crime grave (`CRIME_GRAVE`) | 20 |
+| Furto (`FURTO`) | 20 |
+| Golpe (`GOLPE`) | 15 |
+| Infraestrutura perigosa (`INFRAESTRUTURA_PERIGOSA`) | 8 |
+| Outro (`OUTRO`) | 5 |
+| Tipo não reconhecido | 1 |
+
+A soma dos pontos de todos os alertas do ponto é o seu **total de pontos**. Ocorrências registradas manualmente na tela de Alertas **não** entram no índice.
+
+### 2. Fórmula
+
+```
+índice = total de pontos ÷ ((reviews + 5) × 20) × 100      (limitado a 100)
+```
+
+- **reviews**: quantidade de reviews coletadas do ponto na última varredura (com ou sem texto).
+- **× 20**: o peso do perigo mais grave. Assim, **100** significaria que todas as reviews relatam um crime grave.
+- **+ 5 (suavização)**: cada ponto recebe 5 reviews "neutras" a mais. Isso evita que locais com poucas avaliações dominem o ranking por causa de um único relato.
+- Pontos com **menos de 5 reviews** não recebem índice e aparecem como **"Dados insuficientes"** (os alertas continuam valendo).
+
+### 3. Exemplos
+
+| Situação | Cálculo | Índice |
+| :--- | :--- | :---: |
+| 1 golpe em 6 reviews | 15 ÷ ((6 + 5) × 20) × 100 | 6,8 |
+| 1 golpe em 30 reviews | 15 ÷ ((30 + 5) × 20) × 100 | 2,1 |
+| 2 crimes graves + 1 infraestrutura em 12 reviews | 48 ÷ ((12 + 5) × 20) × 100 | 14,1 |
+| Nenhum alerta | 0 | 0 |
+
+### 4. Classificação de risco
+
+| Índice | Classificação |
+| :--- | :--- |
+| 0 | Sem risco detectado |
+| maior que 0 e menor que 10 | Risco moderado |
+| 10 ou mais (≈ 1 crime grave a cada 10 reviews) | Alto risco |
+
+### Onde fica no código
+
+- Cálculo: `calcular_indice_perigo` e `PESOS_PERIGO` em [`backend/adapters/ai/open_ai.py`](backend/adapters/ai/open_ai.py).
+- Exibição e limiar de alto risco: [`frontend/src/utils/dangerScore.ts`](frontend/src/utils/dangerScore.ts).
+- Conversão de dados gravados com fórmulas antigas: [`backend/scripts/recalcular_indice_perigo.py`](backend/scripts/recalcular_indice_perigo.py) (rode sem argumentos para simular e com `--aplicar` para gravar).
+
+---
+
 ## 🛠️ Tecnologias Utilizadas
 
 | Categoria | Tecnologia | Descrição |

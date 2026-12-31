@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { TouristSpotDashboard } from '../../models/Spot';
-import { getDangerScore } from '../../utils/dangerScore';
+import { formatDangerScore, getDangerScore } from '../../utils/dangerScore';
 import ChartCard from './ChartCard';
 
 interface RatingVsDangerChartProps {
@@ -106,7 +106,7 @@ export default function RatingVsDangerChart({ cityId, spots }: RatingVsDangerCha
         <div className="space-y-3">
           <p className="text-xs text-[#505f76]">
             <strong className="text-[#041627]">{zoneCount}</strong> {zoneCount === 1 ? 'local parece seguro' : 'locais parecem seguros'} pela nota,
-            mas {zoneCount === 1 ? 'tem' : 'têm'} muitos relatos de perigo (nota ≥ {HIGH_RATING} e índice ≥ {Math.round(dangerThreshold)} pts).
+            mas {zoneCount === 1 ? 'tem' : 'têm'} muitos relatos de perigo (nota ≥ {HIGH_RATING} e índice ≥ {formatDangerScore(dangerThreshold)}).
           </p>
 
           <div ref={containerRef} className="relative w-full" style={{ height: HEIGHT }}>
@@ -147,7 +147,7 @@ export default function RatingVsDangerChart({ cityId, spots }: RatingVsDangerCha
                   fontSize={11}
                   fill={COLORS.textSecondary}
                 >
-                  Índice de perigo (pts / 100 reviews)
+                  Índice de perigo (0 a 100)
                 </text>
 
                 
@@ -156,7 +156,7 @@ export default function RatingVsDangerChart({ cityId, spots }: RatingVsDangerCha
                     key={point.id}
                     role="link"
                     tabIndex={0}
-                    aria-label={`${point.name}: nota ${point.rating.toFixed(1)}, ${Math.round(point.score)} pts. Abrir detalhes`}
+                    aria-label={`${point.name}: nota ${point.rating.toFixed(1)}, índice ${formatDangerScore(point.score)}. Abrir detalhes`}
                     style={{ cursor: 'pointer', outline: 'none' }}
                     onMouseEnter={() => setHovered(point)}
                     onMouseLeave={() => setHovered(null)}
@@ -190,7 +190,7 @@ export default function RatingVsDangerChart({ cityId, spots }: RatingVsDangerCha
               >
                 <p className="font-bold text-[#041627] max-w-[160px] truncate">{hovered.name}</p>
                 <p className="text-[#505f76]">Nota: <strong className="text-[#041627]">{hovered.rating.toFixed(1)}</strong></p>
-                <p className="text-[#505f76]">Perigo: <strong className="text-[#041627]">{Math.round(hovered.score)} pts</strong></p>
+                <p className="text-[#505f76]">Perigo: <strong className="text-[#041627]">{formatDangerScore(hovered.score)}</strong></p>
                 {inZone(hovered) && <p className="text-[#ba1a1a] font-semibold mt-0.5">Na zona de atenção</p>}
                 <p className="text-[#2563eb] font-semibold mt-1">Clique para ver mais</p>
               </div>
@@ -209,7 +209,7 @@ export default function RatingVsDangerChart({ cityId, spots }: RatingVsDangerCha
             </thead>
             <tbody>
               {points.map(point => (
-                <tr key={point.id}><td>{point.name}</td><td>{point.rating}</td><td>{Math.round(point.score)}</td></tr>
+                <tr key={point.id}><td>{point.name}</td><td>{point.rating}</td><td>{formatDangerScore(point.score)}</td></tr>
               ))}
             </tbody>
           </table>

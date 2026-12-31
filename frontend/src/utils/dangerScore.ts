@@ -11,5 +11,13 @@ export function getDangerScore(spot: TouristSpotDashboard): number | null {
   return spot.danger_score;
 }
 
+// O índice vai de 0 a 100 (100 = todas as reviews relatam o perigo mais grave); ver calcular_indice_perigo no backend.
+// A partir deste valor o ponto é "Alto Risco" (≈ 1 relato de crime grave a cada 10 reviews).
+export const ALTO_RISCO_MIN = 10;
+
+// Uma casa decimal, no formato brasileiro (ex.: 6,8)
+export const formatDangerScore = (score: number): string =>
+  score.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+
 export const INSUFFICIENT_DATA_LABEL = 'Dados insuficientes';
-export const INSUFFICIENT_DATA_HINT = `Menos de ${MIN_REVIEWS_FOR_SCORE} reviews com texto para calcular o índice.`;
+export const INSUFFICIENT_DATA_HINT = `Menos de ${MIN_REVIEWS_FOR_SCORE} reviews coletadas para calcular o índice.`;

@@ -109,8 +109,9 @@ class CityAnalysisRequest(BaseModel):
 # 1 (Dashboard - Assíncrona via Proxy e Background Task)
 @app.post("/api/analyze-city")
 async def analyze_city_endpoint(
-    request: CityAnalysisRequest, 
+    request: CityAnalysisRequest,
     background_tasks: BackgroundTasks,
+    uid: str = Depends(get_current_uid),
     analysis_service: CityDeepAnalysis = Depends(get_city_analysis_service)
 ):
     # 1. Bate no Proxy (Verifica status/cache e responde em milissegundos)
@@ -210,6 +211,7 @@ async def create_occurrence(
 
 @app.get("/api/apify-limits")
 def get_apify_limits(
+    uid: str = Depends(get_current_uid),
     review_adapter: ReviewProviderAdapter = Depends(get_reviews_adapter)
 ):
     return review_adapter.get_usage_limits()

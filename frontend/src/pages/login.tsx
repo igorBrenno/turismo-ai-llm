@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Shield, Monitor, Mail, Lock, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { sendPasswordResetEmail } from 'firebase/auth';
+import { auth } from '../firebaseConfig';
 export default function Login() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
@@ -9,11 +11,40 @@ export default function Login() {
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [infoMessage, setInfoMessage] = useState('');
   const {signIn} = useAuth();
+
+  // Envia o e-mail de redefinição de senha do Firebase para o e-mail digitado no campo
+  const handleForgotPassword = async () => {
+    setErrorMessage('');
+    setInfoMessage('');
+    const formattedEmail = email.trim().toLowerCase();
+    if (!formattedEmail) {
+      setErrorMessage('Digite seu e-mail no campo acima para receber o link de redefinição de senha.');
+      return;
+    }
+    setIsLoading(true);
+    try {
+      await sendPasswordResetEmail(auth, formattedEmail);
+      // Mensagem genérica de propósito: não revela se o e-mail está ou não cadastrado
+      setInfoMessage(`Se houver uma conta para ${formattedEmail}, enviamos um link para redefinir a senha. Confira sua caixa de entrada e o spam.`);
+    } catch (error: any) {
+      if (error.code === 'auth/invalid-email') {
+        setErrorMessage('O formato do e-mail inserido é inválido.');
+      } else if (error.code === 'auth/too-many-requests') {
+        setErrorMessage('Muitas tentativas. Tente novamente mais tarde.');
+      } else {
+        setErrorMessage('Não foi possível enviar o e-mail de redefinição. Tente novamente.');
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     setErrorMessage(''); // Reseta erros anteriores
+    setInfoMessage('');
 
     try {
       // Configura a persistência baseada no checkbox "Lembrar-me"
@@ -87,7 +118,7 @@ export default function Login() {
                 <div className="w-10 h-10 bg-[#041627] flex items-center justify-center rounded-lg shadow-sm">
                   <Monitor className="w-5 h-5 text-white" />
                 </div>
-                <span className="text-xl font-bold text-[#041627]">TouristWatch AI</span>
+                <span className="text-xl font-bold text-[#041627]">FEASE AI</span>
               </div>
               
               <div className="space-y-1">
@@ -103,6 +134,12 @@ export default function Login() {
               <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-sm rounded-lg flex items-start gap-2.5 animate-in fade-in duration-200">
                 <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
                 <span>{errorMessage}</span>
+              </div>
+            )}
+
+            {infoMessage && (
+              <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm rounded-lg">
+                {infoMessage}
               </div>
             )}
 
@@ -138,9 +175,14 @@ export default function Login() {
                     <label className="text-xs font-bold text-[#44474c] tracking-wider block" htmlFor="password">
                       SENHA
                     </label>
-                    <a href="#forgot" className="text-xs font-semibold text-[#041627] hover:underline transition-all">
+                    <button
+                      type="button"
+                      onClick={handleForgotPassword}
+                      disabled={isLoading}
+                      className="text-xs font-semibold text-[#041627] hover:underline transition-all disabled:opacity-60"
+                    >
                       Esqueceu a senha?
-                    </a>
+                    </button>
                   </div>
                   <div className="relative">
                     <span className="absolute inset-y-0 left-0 pl-4 flex items-center text-[#74777d] pointer-events-none">
@@ -211,11 +253,7 @@ export default function Login() {
 
             {/* Rodapé da Caixa de Login */}
             <div className="pt-6 border-t border-[#c4c6cd] flex flex-col sm:flex-row justify-between gap-3 text-[#44474c] text-xs font-medium">
-              <p>© 2026 TouristWatch AI. Todos os direitos reservados.</p>
-              <div className="flex gap-4">
-                <a href="#terms" className="hover:text-[#041627] transition-colors">Termos</a>
-                <a href="#privacy" className="hover:text-[#041627] transition-colors">Privacidade</a>
-              </div>
+              <p>© 2026 FEASE AI. Todos os direitos reservados.</p>
             </div>
 
           </div>

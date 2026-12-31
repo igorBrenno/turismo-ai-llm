@@ -181,7 +181,7 @@ export default function Register() {
         
         <section className="hidden md:flex md:w-1/2 bg-[#041627] relative p-8 flex-col justify-between overflow-hidden">
           <div className="z-10">
-            <h1 className="text-2xl font-bold text-white mb-2 tracking-tight">TouristWatch AI</h1>
+            <h1 className="text-2xl font-bold text-white mb-2 tracking-tight">FEASE AI</h1>
             <p className="text-sm text-white/70 max-w-xs leading-relaxed">
               Plataforma de monitoramento avançado para gestão operacional e segurança em destinos turísticos.
             </p>
@@ -345,7 +345,7 @@ export default function Register() {
                   className="mt-0.5 w-4 h-4 text-[#041627] border-[#c4c6cd] rounded focus:ring-[#041627] cursor-pointer disabled:opacity-60"
                 />
                 <label htmlFor="terms" className="text-xs text-[#44474c] leading-normal select-none">
-                  Eu concordo com os <a className="text-[#041627] font-bold hover:underline" href="#terms">Termos de Serviço</a> e as <a className="text-[#041627] font-bold hover:underline" href="#privacy">Políticas de Privacidade</a> do TouristWatch AI.
+                  Eu concordo com os Termos de Serviço e as Políticas de Privacidade do FEASE AI.
                 </label>
               </div>
 

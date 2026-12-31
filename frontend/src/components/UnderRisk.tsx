@@ -41,6 +41,6 @@ export default function UnderRisk(){
 
 
     return(
-        <h3 className="text-3xl sm:text-4xl font-extrabold text-[#041627] mt-2 tracking-tight">0{underRisk}</h3>
+        <h3 className="text-3xl sm:text-4xl font-extrabold text-[#041627] mt-2 tracking-tight">{underRisk}</h3>
     )
 }

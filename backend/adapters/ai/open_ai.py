@@ -5,21 +5,37 @@ from .base import AIAnalizerProviderAdapter
 from models.analysis import AnalyzeAIModel
 from models.review import ReviewSchema
 
-# Abaixo disso o índice de perigo não é calculado: com poucas reviews ele fica exagerado
-# (ex.: 1 review com 1 alerta de 8 pontos viraria 800 pts / 100 reviews)
+# Abaixo disso o índice de perigo não é calculado: com poucas reviews ele não é confiável
 MIN_REVIEWS_FOR_SCORE = 5
+
+# Pontos que cada tipo de perigo soma ao índice (tipo desconhecido soma 1)
+PESOS_PERIGO = {
+    "CRIME_GRAVE" : 20,
+    "GOLPE" : 15,
+    "FURTO" : 20,
+    "INFRAESTRUTURA_PERIGOSA" : 8,
+    "OUTRO" : 5
+}
+
+# Reviews "neutras" (sem alerta) somadas a todo ponto ao calcular o índice.
+# Suaviza amostras pequenas: 1 golpe em 6 reviews não pesa tanto quanto o mesmo padrão em 30.
+SUAVIZACAO_REVIEWS = 5
+
+
+def calcular_indice_perigo(score_absoluto : float, total_reviews : int, peso_maximo : float) -> float | None:
+    """Índice de 0 a 100: 100 significaria que todas as reviews relatam o perigo mais grave.
+
+    pontos dos alertas / ((reviews + suavização) × peso máximo) × 100, limitado a 100.
+    """
+    if total_reviews < MIN_REVIEWS_FOR_SCORE:
+        return None
+    return min(100.0, score_absoluto / ((total_reviews + SUAVIZACAO_REVIEWS) * peso_maximo) * 100)
 
 
 class OpenAIAdapter(AIAnalizerProviderAdapter):
     def __init__(self, open_ai_token : str):
         self.client = OpenAI(api_key=open_ai_token)
-        self.PESOS_REVIEWS = {
-            "CRIME_GRAVE" : 20,
-            "GOLPE" : 15,
-            "FURTO" : 20,
-            "INFRAESTRUTURA_PERIGOSA" : 8,
-            "OUTRO" : 5
-        }
+        self.PESOS_REVIEWS = PESOS_PERIGO
         
         
     
@@ -94,7 +110,7 @@ class OpenAIAdapter(AIAnalizerProviderAdapter):
         
         total_reviews = len(reviews)
         # None = dados insuficientes para um índice confiável (os alertas continuam valendo)
-        score_final = (score_absoluto / total_reviews) * 100 if total_reviews >= MIN_REVIEWS_FOR_SCORE else None
+        score_final = calcular_indice_perigo(score_absoluto, total_reviews, max(self.PESOS_REVIEWS.values()))
         resumo_final = " | ".join([r for r in resumos_gerais if r])
         
         resultado_ia_agregado = {
