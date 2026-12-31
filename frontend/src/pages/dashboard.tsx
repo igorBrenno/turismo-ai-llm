@@ -8,6 +8,8 @@ import {
 import Button from '@mui/material/Button';
 import SatelliteAltIcon from '@mui/icons-material/SatelliteAlt';
 import { useAuth } from '../contexts/AuthContext';
+import { auth as firebaseAuth } from '../firebaseConfig';
+import { useLocation } from 'react-router-dom';
 import TotalCommentaries from '../components/totalComentaries';
 import Infractions from '../components/Infractions';
 import UnderRisk from '../components/UnderRisk';
@@ -40,6 +42,23 @@ export default function Dashboard() {
   const [spots, setSpots] = useState<TouristSpot[]>([]);
   // Spot clicado no mapa (abre o painel de informações)
   const [spotSelecionado, setSpotSelecionado] = useState<TouristSpotDashboard | null>(null);
+  // Mensagem exibida quando o backend não consegue iniciar/atualizar a análise da cidade
+  const [erroAnalise, setErroAnalise] = useState<string | null>(null);
+
+  // Vindo do sino do header (/dashboard#ocorrencias): rola até a tabela de ocorrências
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash !== '#ocorrencias') return;
+    // Mapa e gráficos carregam depois e empurram a tabela para baixo; reposiciona por até ~4s até ela parar no topo
+    let tentativas = 0;
+    const timer = setInterval(() => {
+      const tabela = document.getElementById('ocorrencias');
+      tentativas++;
+      if (tabela && Math.abs(tabela.getBoundingClientRect().top - 96) > 40) tabela.scrollIntoView();
+      if (tentativas >= 8) clearInterval(timer);
+    }, 500);
+    return () => clearInterval(timer);
+  }, [hash]);
 
   const handleSpotClick = useCallback((spot: TouristSpotDashboard) => {
     setSpotSelecionado(spot);
@@ -67,9 +86,10 @@ export default function Dashboard() {
         rating : s.rating || 0,
       }));
 
+      const token = await firebaseAuth.currentUser?.getIdToken();
       const response = await fetch('http://localhost:8000/api/analyze-city', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({
           place_id: city.placeId,
           city_name: city.name,
@@ -77,10 +97,11 @@ export default function Dashboard() {
           force_refresh: forceRefresh
         })
       });
-      const data = await response.json();
-      console.log("Status do Proxy:", data);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      setErroAnalise(null);
     } catch (error) {
       console.error("Erro ao disparar análise no backend:", error);
+      setErroAnalise('Não foi possível atualizar a análise da cidade. Os dados exibidos podem estar desatualizados.');
     }
   }, [currentUser, spots]);
 
@@ -178,13 +199,19 @@ export default function Dashboard() {
               </div>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-[#041627] tracking-tight">Monitoramento</h2>
               <p className="text-sm text-[#505f76] mt-1 max-w-2xl">
-                Acompanhe indicadores de ponto turisticos com o objetivo de identificar perigos turisticos.
+                Acompanhe indicadores dos pontos turísticos com o objetivo de identificar perigos aos turistas.
               </p>
             </div>
             <div className="flex items-center gap-2 self-start md:self-auto">
               <LastSyncOnCityChoice />
             </div>
           </div>
+
+          {erroAnalise && (
+            <div role="alert" className="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-sm rounded-lg">
+              {erroAnalise}
+            </div>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             <TotalCommentaries />
@@ -213,7 +240,7 @@ export default function Dashboard() {
             <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 sm:p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between group">
               <div className="flex justify-between items-start">
                 <div>
-                  <p className="text-xs font-bold text-[#505f76] uppercase tracking-wider">Lugares Turisticos Monitorados</p>
+                  <p className="text-xs font-bold text-[#505f76] uppercase tracking-wider">Lugares Turísticos Monitorados</p>
                   <MonitoredSpots />
                 </div>
                 <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center transition-transform group-hover:scale-105">

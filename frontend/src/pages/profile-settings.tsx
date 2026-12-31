@@ -181,7 +181,7 @@ export default function ProfileSettings() {
     return (
       <div className="min-h-screen bg-[#fbf9fa] flex flex-col items-center justify-center gap-3">
         <Loader2 className="w-8 h-8 text-[#041627] animate-spin" />
-        <p className="text-sm font-medium text-[#44474c]">Loading your profile settings...</p>
+        <p className="text-sm font-medium text-[#44474c]">Carregando seu perfil...</p>
       </div>
     );
   }
@@ -192,8 +192,8 @@ export default function ProfileSettings() {
 
       <main className="max-w-4xl mx-auto py-8 px-6">
         <div className="mb-8">
-          <h1 className="text-2xl font-bold text-[#1b1c1d] mb-1 tracking-tight">Profile Settings</h1>
-          <p className="text-sm text-[#44474c]">Manage your account preferences and security credentials.</p>
+          <h1 className="text-2xl font-bold text-[#1b1c1d] mb-1 tracking-tight">Configurações do Perfil</h1>
+          <p className="text-sm text-[#44474c]">Gerencie as preferências e a segurança da sua conta.</p>
         </div>
 
         <form className="space-y-6" onSubmit={handleSubmit}>
@@ -242,11 +242,11 @@ export default function ProfileSettings() {
           <section className="bg-white p-6 rounded-xl border border-[#c4c6cd] shadow-sm">
             <div className="flex items-center gap-2 mb-6 border-b border-[#c4c6cd] pb-3">
               <User className="w-5 h-5 text-[#041627]" />
-              <h3 className="text-xs font-bold text-[#1b1c1d] uppercase tracking-widest">Personal Information</h3>
+              <h3 className="text-xs font-bold text-[#1b1c1d] uppercase tracking-widest">Informações Pessoais</h3>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-1.5 md:col-span-2">
-                <label className="text-xs font-semibold text-[#44474c]" htmlFor="fullName">Full Name</label>
+                <label className="text-xs font-semibold text-[#44474c]" htmlFor="fullName">Nome completo</label>
                 <input 
                   id="fullName"
                   className="w-full bg-[#f5f3f4] border border-[#74777d] rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-[#041627] focus:ring-1 focus:ring-[#041627] transition-all" 
@@ -257,7 +257,7 @@ export default function ProfileSettings() {
                 />
               </div>
               <div className="space-y-1.5 md:col-span-2">
-                <label className="text-xs font-semibold text-[#44474c]" htmlFor="email">Email Address</label>
+                <label className="text-xs font-semibold text-[#44474c]" htmlFor="email">E-mail</label>
                 <div className="relative">
                   <input 
                     id="email"
@@ -279,12 +279,12 @@ export default function ProfileSettings() {
           <section className="bg-white p-6 rounded-xl border border-[#c4c6cd] shadow-sm">
             <div className="flex items-center gap-2 mb-6 border-b border-[#c4c6cd] pb-3">
               <Shield className="w-5 h-5 text-[#041627]" />
-              <h3 className="text-xs font-bold text-[#1b1c1d] uppercase tracking-widest">Security & Authentication</h3>
+              <h3 className="text-xs font-bold text-[#1b1c1d] uppercase tracking-widest">Segurança e Acesso</h3>
             </div>
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#44474c]" htmlFor="newPassword">New Password</label>
+                  <label className="text-xs font-semibold text-[#44474c]" htmlFor="newPassword">Nova senha</label>
                   <input 
                     id="newPassword"
                     className="w-full bg-[#f5f3f4] border border-[#74777d] rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-[#041627] focus:ring-1 focus:ring-[#041627] transition-all" 
@@ -295,7 +295,7 @@ export default function ProfileSettings() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#44474c]" htmlFor="confirmPassword">Confirm New Password</label>
+                  <label className="text-xs font-semibold text-[#44474c]" htmlFor="confirmPassword">Confirmar nova senha</label>
                   <input 
                     id="confirmPassword"
                     className="w-full bg-[#f5f3f4] border border-[#74777d] rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-[#041627] focus:ring-1 focus:ring-[#041627] transition-all" 
@@ -321,7 +321,7 @@ export default function ProfileSettings() {
               type="button" 
               className="px-6 py-3 border border-[#74777d] text-[#44474c] text-xs font-bold rounded-lg hover:bg-[#efedef] transition-colors uppercase tracking-widest"
             >
-              Cancel
+              Cancelar
             </button>
             <button 
               type="submit" 
@@ -333,16 +333,16 @@ export default function ProfileSettings() {
               {isSubmitting && (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Updating...</span>
+                  <span>Salvando...</span>
                 </>
               )}
               {isSaved && (
                 <>
                   <Check className="w-4 h-4" />
-                  <span>Saved Successfully</span>
+                  <span>Salvo com sucesso</span>
                 </>
               )}
-              {!isSubmitting && !isSaved && <span>Save Changes</span>}
+              {!isSubmitting && !isSaved && <span>Salvar alterações</span>}
             </button>
           </div>
         </form>
@@ -350,12 +350,7 @@ export default function ProfileSettings() {
 
       <footer className="mt-12 border-t border-[#c4c6cd] py-6 bg-[#f5f3f4]">
         <div className="max-w-4xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-[#44474c]">
-          <p>© 2026 TouristWatch AI • Professional Compliance Systems</p>
-          <div className="flex gap-6">
-            <a className="hover:text-[#041627] transition-colors" href="#docs">Documentation</a>
-            <a className="hover:text-[#041627] transition-colors" href="#status">System Status</a>
-            <a className="hover:text-[#041627] transition-colors" href="#privacy">Privacy Policy</a>
-          </div>
+          <p>© 2026 FEASE AI • Sistemas de Fiscalização Turística</p>
         </div>
       </footer>
     </div>

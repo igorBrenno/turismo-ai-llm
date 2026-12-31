@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { ApifyLimits } from '../models/ApifyLimits';
+import { auth } from '../firebaseConfig';
 
 const API_URL = 'http://localhost:8000/api/apify-limits';
 
@@ -33,7 +34,8 @@ export default function ApifyLimitsCard({ refreshTrigger }: ApifyLimitsCardProps
   const fetchApifyLimits = useCallback(async (isManual = false, signal?: AbortSignal) => {
     if (isManual) setRefreshing(true);
     try {
-      const response = await fetch(API_URL, { signal });
+      const token = await auth.currentUser?.getIdToken();
+      const response = await fetch(API_URL, { signal, headers: { Authorization: `Bearer ${token}` } });
       if (!response.ok) throw new Error(`Falha ao buscar limites da Apify (HTTP ${response.status})`);
 
       const data: Partial<ApifyLimits> = await response.json();

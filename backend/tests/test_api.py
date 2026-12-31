@@ -41,6 +41,12 @@ def override(dependency, value):
 
 class TestAnalyzeCity:
 
+    @pytest.fixture(autouse=True)
+    def authenticated(self, request, client):
+        # Todos os testes desta classe rodam autenticados, exceto o que verifica a exigência de login
+        if request.node.name != "test_requires_authentication":
+            override(main.get_current_uid, "secretary-1")
+
     def test_started_analysis_runs_in_the_background_with_the_spot_ids(self, client):
         service = FakeCityAnalysisService(status="started")
         override(main.get_city_analysis_service, service)
@@ -68,7 +74,6 @@ class TestAnalyzeCity:
 
         assert response.status_code == 422
 
-    @pytest.mark.xfail(strict=True, reason="Known security issue: /api/analyze-city has no authentication and spends Apify/OpenAI credits.")
     def test_requires_authentication(self, client):
         override(main.get_city_analysis_service, FakeCityAnalysisService(status="started"))
 

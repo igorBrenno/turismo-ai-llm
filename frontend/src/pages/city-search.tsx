@@ -111,15 +111,15 @@ export default function CitySearch() {
 
       <main className="max-w-4xl mx-auto py-8 px-6">
         <div className="mb-8">
-          <h1 className="text-2xl font-bold text-[#1b1c1d] mb-1 tracking-tight">Explore Cities</h1>
-          <p className="text-sm text-[#44474c]">Discover real tourist attractions with live photos from Google Places.</p>
+          <h1 className="text-2xl font-bold text-[#1b1c1d] mb-1 tracking-tight">Explorar Cidades</h1>
+          <p className="text-sm text-[#44474c]">Descubra pontos turísticos reais com fotos atualizadas do Google Places.</p>
         </div>
 
         <section className="bg-white p-6 rounded-xl border border-[#c4c6cd] shadow-sm mb-8">
           <form onSubmit={handleCitySearch} className="flex flex-col sm:flex-row gap-4 items-end">
             <div className="space-y-1.5 flex-1 w-full">
               <label className="text-xs font-semibold text-[#44474c]" htmlFor="cityInput">
-                Enter City Name
+                Nome da cidade
               </label>
               
               <div className="relative">
@@ -127,7 +127,7 @@ export default function CitySearch() {
                   id="cityInput"
                   ref={inputRef}
                   type="text"
-                  placeholder={apiReady ? "Search any city (e.g. Picuí, Rio de Janeiro, Tokyo)..." : "Loading Google Maps API..."}
+                  placeholder={apiReady ? "Busque qualquer cidade (ex.: Picuí, Rio de Janeiro, Tóquio)..." : "Carregando Google Maps..."}
                   className="w-full bg-[#f5f3f4] border border-[#74777d] rounded-lg pl-11 pr-4 py-2.5 text-sm focus:outline-none focus:border-[#041627] focus:ring-1 focus:ring-[#041627] transition-all disabled:opacity-60"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -144,7 +144,7 @@ export default function CitySearch() {
               className="w-full sm:w-auto min-w-[140px] bg-[#041627] hover:bg-[#1a2b3c] text-white font-bold text-xs rounded-lg py-3 px-6 transition-all shadow-sm active:scale-[0.98] uppercase tracking-widest flex items-center justify-center gap-2 disabled:opacity-85"
             >
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
-              <span>Search</span>
+              <span>Buscar</span>
             </button>
           </form>
         </section>
@@ -159,14 +159,14 @@ export default function CitySearch() {
           <div className="flex items-center gap-2 mb-4 border-b border-[#c4c6cd] pb-3">
             <Compass className="w-5 h-5 text-[#041627]" />
             <h3 className="text-xs font-bold text-[#1b1c1d] uppercase tracking-widest">
-              {loading ? 'Searching Attractions...' : 'Tourist Attractions'}
+              {loading ? 'Buscando pontos turísticos...' : 'Pontos turísticos'}
             </h3>
           </div>
 
           {loading && (
             <div className="py-12 flex flex-col items-center justify-center gap-3">
               <Loader2 className="w-8 h-8 text-[#041627] animate-spin" />
-              <p className="text-sm font-medium text-[#44474c]">Fetching live places and images from Google Maps...</p>
+              <p className="text-sm font-medium text-[#44474c]">Buscando lugares e imagens no Google Maps...</p>
             </div>
           )}
 
@@ -174,9 +174,9 @@ export default function CitySearch() {
             <div className="bg-[#efedef] p-6 rounded-lg flex items-start gap-4 border border-[#c4c6cd]/40">
               <Info className="w-5 h-5 text-[#54647a] shrink-0 mt-0.5" />
               <div>
-                <h4 className="text-sm font-bold text-[#1b1c1d]">Live Google Places API Integrated</h4>
+                <h4 className="text-sm font-bold text-[#1b1c1d]">Integrado ao Google Places</h4>
                 <p className="text-xs leading-normal text-[#54647a] mt-0.5">
-                  Type any location in the search bar to load authentic tourist attractions along with their Google photos.
+                  Digite uma cidade na barra de busca para carregar os pontos turísticos com suas fotos do Google.
                 </p>
               </div>
             </div>
@@ -186,9 +186,9 @@ export default function CitySearch() {
             <div className="bg-[#ffdad6]/20 border border-[#ba1a1a]/20 p-6 rounded-lg flex items-start gap-4">
               <AlertTriangle className="w-5 h-5 text-[#ba1a1a] shrink-0 mt-0.5" />
               <div>
-                <h4 className="text-sm font-bold text-[#ba1a1a]">No Attractions Found</h4>
+                <h4 className="text-sm font-bold text-[#ba1a1a]">Nenhum ponto turístico encontrado</h4>
                 <p className="text-xs leading-normal text-[#44474c] mt-0.5">
-                  No registered attractions found for "{cityName}".
+                  Não encontramos pontos turísticos para "{cityName}".
                 </p>
               </div>
             </div>

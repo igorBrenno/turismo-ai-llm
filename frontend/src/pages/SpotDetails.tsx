@@ -10,6 +10,7 @@ import {
   Quote, 
   Loader2 
 } from 'lucide-react';
+import { formatReviewText } from '../utils/reviewFormat';
 import type {AIAnalysis } from '../models/Ai';
 import type {Review } from '../models/Spot'
 import SpotsMap from '../components/Map';
@@ -220,7 +221,7 @@ export default function SpotDetails() {
                           {review.rating}
                         </span>
                       </div>
-                      <p className="text-sm text-[#44474c] leading-relaxed line-clamp-4">{review.text}</p>
+                      <p className="text-sm text-[#44474c] leading-relaxed line-clamp-4 whitespace-pre-line">{formatReviewText(review.text)}</p>
                     </div>
                   ))}
                 </div>

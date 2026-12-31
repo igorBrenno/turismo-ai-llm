@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import type { TouristSpotDashboard } from '../../models/Spot';
 import ChartCard from './ChartCard';
-import { getDangerScore, INSUFFICIENT_DATA_HINT, INSUFFICIENT_DATA_LABEL } from '../../utils/dangerScore';
+import { formatDangerScore, getDangerScore, INSUFFICIENT_DATA_HINT, INSUFFICIENT_DATA_LABEL } from '../../utils/dangerScore';
 
 interface CriticalSpotsListProps {
   cityId?: string | null;
@@ -19,7 +19,7 @@ export default function CriticalSpotsList({ cityId, spots }: CriticalSpotsListPr
   const maxScore = Math.max(0, ...ordered.map(spot => getDangerScore(spot) ?? 0));
 
   return (
-    <ChartCard title="Zonas críticas" description="Índice de perigo de cada ponto turístico (pts / 100 reviews).">
+    <ChartCard title="Zonas críticas" description="Índice de perigo de cada ponto turístico (0 a 100).">
       {ordered.length === 0 ? (
         <p className="text-sm text-[#74777d] text-center py-10">Nenhum ponto analisado nesta cidade.</p>
       ) : (
@@ -33,7 +33,7 @@ export default function CriticalSpotsList({ cityId, spots }: CriticalSpotsListPr
                   <div className="flex items-center justify-between gap-3 text-sm">
                     <span className="font-semibold text-[#041627] truncate">{spotName(spot)}</span>
                     {score != null ? (
-                      <span className="text-xs font-bold text-[#505f76] whitespace-nowrap">{Math.round(score)} pts</span>
+                      <span className="text-xs font-bold text-[#505f76] whitespace-nowrap">{formatDangerScore(score)}</span>
                     ) : (
                       <span className="text-[11px] font-semibold text-[#74777d] whitespace-nowrap" title={INSUFFICIENT_DATA_HINT}>
                         {INSUFFICIENT_DATA_LABEL}

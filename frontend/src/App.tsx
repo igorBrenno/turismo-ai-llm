@@ -8,6 +8,7 @@ import SpotDetails from './pages/SpotDetails'
 import AlertRules from './pages/alert-rules'
 import Charts from './pages/charts'
 import SpotAnalysis from './pages/spot-analysis'
+import NotFound from './pages/not-found'
 import { SearchContextProvider } from './contexts/SearchContext';
 import MainLayout from './layouts/MainLayout';
 import { AuthContextProvider } from './contexts/AuthContext';
@@ -55,19 +56,14 @@ export default function App() {
 
                 {/* <Route path="/pontos-turisticos" element={<PontosTuristicos />} /> */}
                 
-                <Route path="/analise-detalhada" element={
-                  <div className="p-6 max-w-[1400px] mx-auto">
-                    <h2 className="text-2xl font-bold text-[#041627]">Análise Detalhada AI</h2>
-                  </div>
-                } />
-                
-                <Route path="/configuracoes" element={
-                  <div className="p-6 max-w-[1400px] mx-auto">
-                    <h2 className="text-2xl font-bold text-[#041627]">Configurações</h2>
-                  </div>
-              } />
+                {/* Endereços antigos que eram só placeholders: levam para onde o conteúdo existe hoje */}
+                <Route path="/analise-detalhada" element={<Navigate to="/graficos" replace />} />
+                <Route path="/configuracoes" element={<Navigate to="/profile" replace />} />
             </Route>
             </Route>
+
+            {/* Qualquer outra rota */}
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
       </ SearchContextProvider>
